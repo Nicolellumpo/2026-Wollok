@@ -15,7 +15,7 @@ class Mago {
 
     method poderTotal() = self.poderObjetoMagico() * self.poderInnato()
 
-    method poderObjetoMagico() = objetosMagicos.sum { objeto => objeto.valorPoder() }
+    method poderObjetoMagico() = objetosMagicos.sum { objeto => objeto.valorPoder(self) }
 
     method poderInnato() = poderInnato.max(1).min(10)
 
@@ -28,17 +28,12 @@ class Mago {
     }*/
 
     method desafiar(otroMago) {
-        if (otroMago.esVencidoPor(self)) {
-            const puntos = otroMago.perderEnergia()
-            reserva += puntos
+        if (otroMago.loVencePor(self)) {
+            reserva += otroMago.perderEnergia()
         }
     }
 
     method loVencePor(otroMago) = nivel.loVenceA(self, otroMago)
-
-    method transferirPuntos(mago) {
-        reserva += mago.perderPuntos(mago)
-    }
     
     method perderEnergia() {
         const puntosPerdidos = nivel.puntosQuePierde(self)
@@ -67,9 +62,8 @@ class Inmortalizado {
 }
 
 class ObjetoMagico {
-    var valorBase
+    var property valorBase
     
-
     method valorPoder(mago) = valorBase + self.valorPorObjeto(mago)
     method valorPorObjeto(mago)
 }
@@ -91,8 +85,8 @@ class TunicaEpica inherits TunicaComun {
     override method valorPorObjeto(mago) = super(mago) + 10
 }
 
-object amuleto {
-   method valorPoder() = 200
+class Amuleto {
+   method valorPoder(mago) = 200
 }
 
 object ojota  {
@@ -102,7 +96,6 @@ object ojota  {
 // Parte B - Gremios de magos
 
 class Gremio {
-
     const magos = []
 
     method cantDeMagos() = magos.size()
@@ -118,8 +111,23 @@ class Gremio {
 
     method reservaDeEnergiaMagica() =
         magos.sum { mago => mago.reserva() }
+    
+    method resistenciaTotal() =
+        magos.sum { mago => mago.resistenciaMagica() }
 
     method lider() =
-        magos.map { mago => mago.poderTotal() }.max()
+        magos.max { mago => mago.poderTotal() }
+
+    method loVencePor(atacante) =
+        atacante.poderTotal() >
+            self.resistenciaTotal() + self.lider().resistenciaMagica()
+
+    method desafiar(otro) {
+        if (otro.loVencePor(self)) 
+            self.lider().agregarAReserva(otro.perderEnergia())
+    }
+
+    method perderEnergia() = magos.sum { mago => mago.perderEnergia() }
+
 }
 

@@ -1,5 +1,5 @@
 // -------------------------------------------------------------------------------------------------------------------
-//                                      MODELO 2025 - Noticias de ayer
+//                                      MODELO 2023 - Vacaciones
 // -------------------------------------------------------------------------------------------------------------------
 // ---------- PUNTO 1: Lugares ----------
 class Lugar {
@@ -23,7 +23,7 @@ class Ciudad inherits Lugar {
 }
 
 class Pueblo inherits Lugar {
-  const extension
+  const property extension
   const anioFundacion
   const provincia
 

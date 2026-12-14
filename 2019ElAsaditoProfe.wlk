@@ -1,5 +1,3 @@
-import wollok.game.*
-
 class Persona {
 
 	const property elementosCercanos = []
